@@ -67,6 +67,10 @@
               : null
           "
         />
+        <div v-if="$resources.task.doc.custom_upload_file">Attachment</div>
+        <div v-if="$resources.task.doc.custom_upload_file">
+          <iframe :src="$resources.task.doc.custom_upload_file" className="w-full h-[700px]" />
+        </div>
         <div class="mt-8 flex flex-wrap items-center gap-2 sm:hidden">
           <Autocomplete
             placeholder="Assign a user"

@@ -18,6 +18,7 @@
       <div class="space-y-4">
         <FormControl label="Title" v-model="newTask.title" autocomplete="off" />
         <FormControl label="Description" type="textarea" v-model="newTask.description" />
+        <DefaultPrompts @prompt_click="prompt_click" />
         <div class="flex space-x-2">
           <Dropdown
             :options="
@@ -40,6 +41,7 @@
             v-model="newTask.assigned_to"
           />
         </div>
+        <NewTaskFileUploader @success="fileAttached" />
         <ErrorMessage class="mt-2" :message="createTask.error" />
       </div>
     </template>
@@ -50,6 +52,8 @@ import { ref, computed, h } from 'vue'
 import { Dialog, FormControl, Autocomplete, Dropdown, TextInput, createResource } from 'frappe-ui'
 import TaskStatusIcon from './icons/TaskStatusIcon.vue'
 import { activeUsers } from '@/data/users'
+import NewTaskFileUploader from './NewTaskFileUploader.vue'
+import DefaultPrompts from './defaultPrompts.vue'
 
 const props = defineProps(['modelValue', 'defaults'])
 const emit = defineEmits(['update:modelValue'])
@@ -74,7 +78,6 @@ const initialData = {
 }
 
 const newTask = ref(initialData)
-
 function statusOptions({ onClick }) {
   return ['Backlog', 'Todo', 'In Progress', 'Done', 'Canceled'].map((status) => {
     return {
@@ -119,6 +122,13 @@ function onCreateClick(close) {
 let disableOutsideClickToClose = computed(() => {
   return createTask.loading || newTask.value?.title != ''
 })
+
+function fileAttached(file) {
+  newTask.value.custom_file_name = file.name
+}
+function prompt_click(prompt) {
+  newTask.value.description = prompt
+}
 
 defineExpose({ show })
 </script>

@@ -53,6 +53,12 @@
         />
       </template>
     </div>
+    <div v-if="showAiBadge">
+      <Badge>
+        {{ aiMessage }}
+        <Spinner class="w-4" />
+      </Badge>
+    </div>
 
     <div v-if="!readOnlyMode && !disableNewComment" class="px-1 py-4" ref="addComment">
       <div class="flex items-start">
@@ -140,7 +146,7 @@ import Activity from './Activity.vue'
 import PollEditor from './PollEditor.vue'
 import Poll from './Poll.vue'
 import { getScrollContainer } from '@/utils/scrollContainer'
-import { Tooltip } from 'frappe-ui'
+import { Tooltip, Badge, Spinner } from 'frappe-ui'
 
 export default {
   name: 'CommentsArea',
@@ -153,6 +159,8 @@ export default {
     PollEditor,
     Poll,
     Tooltip,
+    Badge,
+    Spinner,
   },
   data() {
     let draftComment = localStorage.getItem(this.draftCommentKey())
@@ -161,6 +169,8 @@ export default {
       showCommentBox: false,
       newCommentType: 'Comment',
       newComment: draftComment || '',
+      showAiBadge: false,
+      aiMessage: 'Agent',
       newPoll: {
         title: '',
         multiple_answers: false,
@@ -187,6 +197,10 @@ export default {
     if (!this.$refs.newCommentEditor?.editor.isEmpty) {
       this.showCommentBox = true
     }
+    this.$socket.on('ai_agent_invoked', (data) => {
+      this.showAiBadge = data.show
+      this.$resources.comments.reload()
+    })
     this.$socket.on('new_activity', (data) => {
       if (data.reference_doctype == this.doctype && data.reference_name == this.name) {
         this.$resources.activities.reload()
@@ -195,6 +209,7 @@ export default {
   },
   beforeUnmount() {
     this.$socket.off('new_activity')
+    this.$socket.off('ai_agent_invoked')
   },
   resources: {
     comments() {
