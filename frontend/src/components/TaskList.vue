@@ -224,5 +224,15 @@ export default {
       return tasksByStatus
     },
   },
+  mounted() {
+    this.$socket.on('ai_agent_invoked', (data) => {
+      if (!data.show) {
+        this.$resources.tasks.reload()
+      }
+    })
+  },
+  unmounted() {
+    this.$socket.off('ai_agent_invoked')
+  },
 }
 </script>
