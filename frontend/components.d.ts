@@ -62,6 +62,7 @@ declare module 'vue' {
     LucideLock: typeof import('~icons/lucide/lock')['default']
     LucideMinusCircle: typeof import('~icons/lucide/minus-circle')['default']
     LucideMoreHorizontal: typeof import('~icons/lucide/more-horizontal')['default']
+    LucidePencil: typeof import('~icons/lucide/pencil')['default']
     LucidePin: typeof import('~icons/lucide/pin')['default']
     LucidePlus: typeof import('~icons/lucide/plus')['default']
     LucideRefreshCw: typeof import('~icons/lucide/refresh-cw')['default']

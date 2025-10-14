@@ -67,8 +67,37 @@
               : null
           "
         />
-        <div v-if="$resources.task.doc.custom_upload_file">Attachment</div>
-        <div v-if="$resources.task.doc.custom_upload_file">
+        <div>
+          <NewTaskFileUploader
+            @success="
+              (file) => {
+                let newVal = {
+                  file_url: null,
+                  name: null,
+                }
+                if (file) {
+                  newVal = {
+                    file_url: file.file_url,
+                    name: file.name,
+                  }
+                }
+                $resources.task.setValue.submit({
+                  custom_upload_file: newVal.file_url,
+                  custom_file_name: newVal.name,
+                })
+              }
+            "
+            :defaultFile="{
+              file_url: $resources.task.doc.custom_upload_file,
+              name: $resources.task.doc.custom_file_name,
+              file_name: (function () {
+                if (!$resources.task.doc.custom_upload_file) return null
+                return $resources.task.doc.custom_upload_file.split('/').pop()
+              })(),
+            }"
+          />
+        </div>
+        <div class="mt-4" v-if="$resources.task.doc.custom_upload_file">
           <iframe :src="$resources.task.doc.custom_upload_file" className="w-full h-[700px]" />
         </div>
         <div class="mt-8 flex flex-wrap items-center gap-2 sm:hidden">
@@ -188,7 +217,7 @@ import TaskPriorityIcon from '@/components/icons/TaskPriorityIcon.vue'
 import { activeUsers } from '@/data/users'
 import { activeTeams } from '@/data/teams'
 import { getTeamProjects } from '@/data/projects'
-
+import NewTaskFileUploader from './NewTaskFileUploader.vue'
 export default {
   name: 'TaskDetail',
   props: ['taskId'],
@@ -300,6 +329,7 @@ export default {
     LoadingText,
     TaskPriorityIcon,
     DatePicker,
+    NewTaskFileUploader,
   },
 }
 </script>

@@ -42,62 +42,70 @@
             </div>
           </div>
         </div>
-        <Dropdown
-          v-show="!comment.editing"
-          class="ml-auto"
-          placement="right"
-          :button="{
-            icon: 'more-horizontal',
-            variant: 'ghost',
-            label: 'Comment Options',
-          }"
-          :options="[
-            {
-              label: 'Edit',
-              icon: 'edit',
-              onClick: () => (comment.editing = true),
-              condition: () => !comment.deleted_at && !readOnlyMode,
-            },
-            {
-              label: 'Revisions',
-              icon: 'rotate-ccw',
-              onClick: () => (showRevisionsDialog = true),
-              condition: () => comment.modified > comment.creation,
-            },
-            {
-              label: 'Copy link',
-              icon: 'link',
-              onClick: () => copyLink(comment),
-            },
-            {
-              label: 'Delete',
-              icon: 'trash',
-              onClick: () => {
-                $dialog({
-                  title: 'Delete comment',
-                  message: 'Are you sure you want to delete this comment?',
-                  actions: [
-                    {
-                      label: 'Delete',
-                      variant: 'solid',
-                      theme: 'red',
-                      onClick: (close) => {
-                        return comments.setValue
-                          .submit({
-                            name: comment.name,
-                            deleted_at: $dayjs().format('YYYY-MM-DD HH:mm:ss'),
-                          })
-                          .then(close)
-                      },
-                    },
-                  ],
-                })
+        <div class="ml-auto flex">
+          <Button placement="right" variant="outline" @click="openInEditor">
+            Open in Editor
+            <template #suffix>
+              <LucidePencil :stroke-width="2" class="w-4 h-4" />
+            </template>
+          </Button>
+          <Dropdown
+            v-show="!comment.editing"
+            class="ml-auto"
+            placement="right"
+            :button="{
+              icon: 'more-horizontal',
+              variant: 'ghost',
+              label: 'Comment Options',
+            }"
+            :options="[
+              {
+                label: 'Edit',
+                icon: 'edit',
+                onClick: () => (comment.editing = true),
+                condition: () => !comment.deleted_at && !readOnlyMode,
               },
-              condition: () =>
-                $isSessionUser(comment.owner) && comment.deleted_at == null && !readOnlyMode,
-            },
-          ]"
-        />
+              {
+                label: 'Revisions',
+                icon: 'rotate-ccw',
+                onClick: () => (showRevisionsDialog = true),
+                condition: () => comment.modified > comment.creation,
+              },
+              {
+                label: 'Copy link',
+                icon: 'link',
+                onClick: () => copyLink(comment),
+              },
+              {
+                label: 'Delete',
+                icon: 'trash',
+                onClick: () => {
+                  $dialog({
+                    title: 'Delete comment',
+                    message: 'Are you sure you want to delete this comment?',
+                    actions: [
+                      {
+                        label: 'Delete',
+                        variant: 'solid',
+                        theme: 'red',
+                        onClick: (close) => {
+                          return comments.setValue
+                            .submit({
+                              name: comment.name,
+                              deleted_at: $dayjs().format('YYYY-MM-DD HH:mm:ss'),
+                            })
+                            .then(close)
+                        },
+                      },
+                    ],
+                  })
+                },
+                condition: () =>
+                  $isSessionUser(comment.owner) && comment.deleted_at == null && !readOnlyMode,
+              },
+            ]"
+          />
+        </div>
       </div>
       <div class="flex-1">
         <div
@@ -145,12 +153,13 @@
   </div>
 </template>
 <script>
-import { Dropdown } from 'frappe-ui'
+import { Dropdown, Button } from 'frappe-ui'
 import { copyToClipboard } from '@/utils'
 import UserProfileLink from './UserProfileLink.vue'
 import CommentEditor from './CommentEditor.vue'
 import Reactions from './Reactions.vue'
 import RevisionsDialog from './RevisionsDialog.vue'
+import LucidePencil from '~icons/lucide/pencil'
 
 export default {
   name: 'Comment',
@@ -177,6 +186,8 @@ export default {
     CommentEditor,
     Reactions,
     RevisionsDialog,
+    Button,
+    LucidePencil,
   },
   data() {
     return {
@@ -202,6 +213,9 @@ export default {
           },
         },
       )
+    },
+    openInEditor(event) {
+      window.open(`/invoice-editor?comment=${this.comment.name}`, '_blank')
     },
     copyLink(comment) {
       let location = window.location
