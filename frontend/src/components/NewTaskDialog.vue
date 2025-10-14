@@ -124,7 +124,7 @@ let disableOutsideClickToClose = computed(() => {
 })
 
 function fileAttached(file) {
-  newTask.value.custom_file_name = file.name
+  newTask.value.custom_file_name = file?.name ? file.name : null
 }
 function prompt_click(prompt) {
   newTask.value.description = prompt
